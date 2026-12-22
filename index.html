@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跃落之蜜</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>跃落之蜜</h1>
+  <div class="sub">按指定顺序让糖球落洞。题目给的球可能比目标顺序多——多余的球要靠三球及以上同格落点、或两球及以上落到同一带边墙格且小球方向被边墙阻挡消掉（路径中途撞墙、落点不带墙不算）。选择小球、放置格子并指定方向，全部放好后点击验证。</div>
+
+  <div class="toolbar">
+    <span>关卡</span>
+    <select id="levelSel"></select>
+    <button id="resetBtn">重置本关</button>
+    <button id="rulesBtn" class="rules-btn">📖 玩法与规则</button>
+    <button id="answerBtn" class="answer-btn">💡 查看答案</button>
+    <button id="soundBtn">🔊 音效：开</button>
+    <span class="viewseg" style="margin-left:auto">
+      <button id="view2d" class="on">2D 棋盘</button>
+      <button id="view3d">3D 演示</button>
+    </span>
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <div class="toolbar" style="justify-content:space-between">
+        <div>
+          <span id="phase">放置</span>
+          <span id="roundInfo" style="color:var(--mut);margin-left:12px"></span>
+        </div>
+        <div>
+          <button id="editBtn" disabled>返回布置</button>
+          <button id="prevBtn" disabled>上一回合</button>
+          <button id="nextBtn" disabled>下一回合</button>
+          <button id="playBtn" disabled>自动播放</button>
+          <button id="cancelVerifyBtn" hidden>取消验证</button>
+          <button id="submitBtn" class="primary" disabled>验证</button>
+        </div>
+      </div>
+      <p id="dropProgress" class="drop-progress" role="status" hidden></p>
+      <p id="boomProgress" class="drop-progress boom-progress" role="status" hidden></p>
+      <svg id="board" viewBox="-255 -235 510 470"><g id="boardTiles"></g><g id="boardMotion"></g></svg>
+      <canvas id="board3d" width="1920" height="1440" hidden></canvas>
+      <div id="legend3d" style="font-size:12px;color:var(--mut);margin-top:8px;display:none">糖球只在落点砸裂饼干 · 第 3 次成洞 · 第 4 次掉落（两球同格算 2 次撞击，累计 4 次当回合同掉）· 球球：三球同落点整组爆，两球同向不改向/异向交换 · 球墙：落点落在带墙格且小球方向被边墙阻挡，两球及以上整组爆（小球方向不被边墙阻挡按球球处理）</div>
+      <div id="legend" style="font-size:12px;color:var(--mut);margin-top:8px"></div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px">
+        <label class="chk"><input type="checkbox" id="pathChk" checked> 回放时显示轨迹</label>
+        <button id="debugPathBtn" class="debug-path-btn" aria-pressed="false" title="仅用于检查布置，默认关闭">后台查看路径</button>
+        <label class="speed">播放速度
+          <select id="speedSel">
+            <option value="620">慢（逐格看清）</option>
+            <option value="400" selected>中</option>
+            <option value="230">快</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <h2>目标掉落顺序</h2>
+        <div id="targetOrder" class="target-order"></div>
+        <div id="boomConstraint" class="boom-constraint" role="status" hidden></div>
+        <h2>糖球布置</h2>
+        <div class="toolbar">
+          <button id="resetAnswerBtn" disabled>重置作答</button>
+          <button id="undoAnswerBtn" disabled>撤销</button>
+        </div>
+        <div id="answerForm"></div>
+        <p id="placementHint" role="status"></p>
+      </div>
+
+      <div class="card">
+        <h2>推演日志</h2>
+        <div id="log" class="log"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="resultCard" style="margin-top:16px;display:none">
+    <h2>判定结果</h2>
+    <div id="result" role="status"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="rulesModal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h2>玩法与规则 · 一眼看懂</h2>
+      <button id="rulesClose">关闭</button>
+    </div>
+    <div class="modal-body" id="rulesBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="answerModal" hidden>
+  <div class="modal" style="width:min(560px,100%)">
+    <div class="modal-head">
+      <h2>参考答案 · 第 <span id="answerLevelNo"></span> 关</h2>
+      <button id="answerClose">关闭</button>
+    </div>
+    <div class="modal-body" id="answerBody"></div>
+  </div>
+</div>
+
+<script src="./game-config.js"></script>
+<script src="./game.js"></script>
+</body>
+</html>
